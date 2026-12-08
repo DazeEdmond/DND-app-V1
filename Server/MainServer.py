@@ -36,7 +36,7 @@ def send(message, receptor, messager):
         clients[receptor].close()
         del clients[receptor]
         del clientsLock[receptor]
-        sendEveryone("server",receptor+"-")
+        sendEveryone("server",receptor+"%")
 
 """
 Formato de  mensajes
@@ -93,7 +93,7 @@ def reciveAndSend(client,username):
             clients[username].close()
             del clients[username]
             del clientsLock[username]
-            sendEveryone("server",username+"-")
+            sendEveryone("server",username+"%")
             print(clients)
             break
             

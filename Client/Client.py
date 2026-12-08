@@ -77,7 +77,7 @@ def reciveMessages(interface):
                 if '&' in parts[1]:
                     flag,u = interface.connectUser(parts[1])
                     send("server|server|"+u+"+"+str(flag))
-                elif '-' in parts[1]:
+                elif '%' in parts[1]:
                     interface.disconnectUser(parts[1])
                 elif "=" in parts[1]:
                     interface.appendADV(parts[1])
@@ -422,6 +422,11 @@ def main():
                         msg = interface.sendTurn()
                     elif action == 70:
                         msg = interface.sendTDialog()
+                    elif action == 93:
+                        files = interface.sendSoundFiles()
+                        if(interface.playersIn()):
+                            for f in files:
+                                sendFile(f,"ALL|DM|sndFile-")
 
                     elif action in dice: #throw a dice
                         num = randint(1,action)

@@ -599,6 +599,41 @@ class Interface:
         if self.screenItems[16].getResult() != "":
             files.append(self.screenItems[16].getResult())
         return files
+    
+    def sendAllFiles(self):
+        files = []
+
+        directory = "sessionFiles\\music\\"
+        cntnt = os.listdir(directory)
+        for f in range(0,len(cntnt)):
+            files.append(directory+cntnt[f])
+
+        directory = "sessionFiles\\sound\\"
+        cntnt = os.listdir(directory)
+        for f in range(0,len(cntnt)):
+            files.append(directory+cntnt[f])
+
+        directory = "sessionFiles\\images\\"
+        cntnt = os.listdir(directory)
+        for f in range(0,len(cntnt)):
+            files.append(directory+cntnt[f])
+
+        directory = "sessionFiles\\enemies\\"
+        cntnt = os.listdir(directory)
+        for f in range(0,len(cntnt)):
+            files.append(directory+cntnt[f])
+
+        directory = "sessionFiles\\chrctrImages\\"
+        cntnt = os.listdir(directory)
+        for f in range(0,len(cntnt)):
+            files.append(directory+cntnt[f])
+
+        directory = "sessionFiles\\dialogs\\"
+        cntnt = os.listdir(directory)
+        for f in range(0,len(cntnt)):
+            files.append(directory+cntnt[f])
+
+        return files
         
     def sendUserDMG(self):
         return "ALL|DM|usrDMG-"+self.screenItems[1].getResult()+"$"+str(self.Enemy[0].getAtq())
@@ -744,7 +779,7 @@ class Interface:
         if(self.DMUI):
             UsersTXTBI = 1
 
-        user = u.split("-")
+        user = u.split("%")
         self.screenItems[UsersTXTBI].removeItem(user[0])
         del self.Users[user[0]]
         ub = ""
@@ -1096,6 +1131,9 @@ class Interface:
                     shutil.copy(imgPath,dest)
                 except Exception as e:
                     print("Already in")
+
+        if 93 in action:
+            return 93
 
         if 94 in action:
             musicPath = self.screenItems[12].getResult()
