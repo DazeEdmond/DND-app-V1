@@ -90,6 +90,9 @@ class FieldTool:
                 line = ""+ch
         lines.append(line)
         return lines
+    def scroll(self,scroll):
+        self.pos = (self.pos[0],self.pos[1]+scroll)
+        self.textPos = (self.textPos[0],self.textPos[1]+scroll)
 
 #class Dialog
 class Dialog(FieldTool):
@@ -186,15 +189,81 @@ class BTN(FieldTool):
                 self.ACTcolor = (min(self.color[0]+30,255),
                                 min(self.color[1]+30,255),
                                 min(self.color[2]+30,255))
-
             pg.draw.rect(self.W,self.ACTcolor,(self.pos[0],self.pos[1],self.size[0],self.size[1]),border_radius=20)
-            nameText = self.font.render(self.text,True,self.fontColor)
-            self.W.blit(nameText,self.textPos)
         else:
             pg.draw.rect(self.W,self.disabledColor,(self.pos[0],self.pos[1],self.size[0],self.size[1]),border_radius=20)
-            nameText = self.font.render(self.text,True,self.fontColor)
-            self.W.blit(nameText,self.textPos)
+        nameText = self.font.render(self.text,True,self.fontColor)
+        self.W.blit(nameText,self.textPos)
 
+    def isClicked(self,x,y):
+        if(self.visible and getCollision(self.pos[0],self.pos[1],self.size[0],self.size[1],x,y) and self.enabled):
+            return self.action
+        return -1
+
+    def enable(self,state):
+        self.enabled = state
+        
+class UserSelectBTN(BTN):
+    def __init__(self,window,pos,size,font,action,user,color=Black,fontColor=(255,255,255),enabled=True,disabledColor=(150,150,150),GroupIndex="",visible=True):
+        u = user.getSelf().split("=")
+        self.text_surface = font.render(u[0], True, fontColor)
+        super().__init__(window,pos,size,font,action,u[0],color=color,fontColor=fontColor,enabled=enabled,disabledColor=disabledColor,GroupIndex=GroupIndex,visible=visible)
+        self.textPos = (pos[0]+10,pos[1]+260)
+
+        self.path = u[8]
+        try:
+            self.image = pg.image.load(self.path)
+        except FileNotFoundError:
+            self.image = pg.image.load("Images\\sampleUser.png")
+        self.image = pg.transform.scale(self.image,(250,250))
+        self.imagePos = (self.pos[0]+10,self.pos[1]+10)
+        self.role = u[2]
+        self.race = u[1]
+        self.hp = u[3]
+        self.Thp = u[9]
+        self.atq = u[6]
+        self.mana = u[4]
+        self.charisma = u[5]
+        self.money = u[7]
+
+        self.action = action
+        self.enabled = enabled
+        self.disabledColor = disabledColor
+
+    def render(self):
+        self.textPos = (self.pos[0]+10,self.pos[1]+260)
+        self.imagePos = (self.pos[0]+10,self.pos[1]+10)
+        if(not self.visible):
+            return
+        if(self.enabled):
+            self.ACTcolor = self.color
+            if(self.selectable and getCollision(self.pos[0],self.pos[1],self.size[0],self.size[1],0,0,True)):
+                self.ACTcolor = (min(self.color[0]+30,255),
+                                min(self.color[1]+30,255),
+                                min(self.color[2]+30,255))
+            pg.draw.rect(self.W,self.ACTcolor,(self.pos[0],self.pos[1],self.size[0],self.size[1]),border_radius=20)
+        else:
+            pg.draw.rect(self.W,self.disabledColor,(self.pos[0],self.pos[1],self.size[0],self.size[1]),border_radius=20)
+
+        Text = self.font.render(self.text,True,self.fontColor)
+        self.W.blit(Text,(self.textPos[0]+(self.size[0]-self.text_surface.get_width())//2,self.textPos[1]-10))
+        Text = self.font.render("Race: "+self.race,True,self.fontColor)
+        self.W.blit(Text,(self.textPos[0],self.textPos[1]+30))
+        Text = self.font.render("Role: "+self.role,True,self.fontColor)
+        self.W.blit(Text,(self.textPos[0],self.textPos[1]+60))
+        Text = self.font.render("HP: "+self.hp+"/"+self.Thp,True,self.fontColor)
+        self.W.blit(Text,(self.textPos[0],self.textPos[1]+90))
+        Text = self.font.render("ATQ: "+self.atq,True,self.fontColor)
+        self.W.blit(Text,(self.textPos[0],self.textPos[1]+120))
+        Text = self.font.render("Mana: "+self.mana,True,self.fontColor)
+        self.W.blit(Text,(self.textPos[0],self.textPos[1]+150))
+        Text = self.font.render("Charisma: "+self.charisma,True,self.fontColor)
+        self.W.blit(Text,(self.textPos[0],self.textPos[1]+180))
+        Text = self.font.render("Money: "+self.money,True,self.fontColor)
+        self.W.blit(Text,(self.textPos[0],self.textPos[1]+210))
+        
+
+        self.W.blit(self.image,self.imagePos)
 
     def isClicked(self,x,y):
         if(self.visible and getCollision(self.pos[0],self.pos[1],self.size[0],self.size[1],x,y) and self.enabled):
@@ -402,6 +471,11 @@ class UserBanner(FieldTool):
         self.username = User.getName()
         self.showed = showed
         self.showing = False
+        self.offset = 0
+
+    def scroll(self,scroll):
+        self.pos = (self.pos[0],self.pos[1]+scroll)
+        self.offset += scroll
 
     def getUsername(self):
         return self.username
@@ -412,8 +486,8 @@ class UserBanner(FieldTool):
     def render(self,pos):
         if(not self.visible):
             return
-        self.pos = pos
-        self.imagePos = (pos[0]+10,pos[1]+10)
+        self.pos = (pos[0],pos[1]+self.offset)
+        self.imagePos = (pos[0]+10,pos[1]+10+self.offset)
         if (self.showed or getCollision(self.pos[0],self.pos[1],self.size[0],self.size[1],0,0,True)) or \
            (self.showing and (getCollision(self.pos[0],self.pos[1],self.size[0]+480,self.size[1],0,0,True))):
             if(self.User.getHP() <= 0):
@@ -505,9 +579,15 @@ class DMUserBanner(FieldTool):
         self.items.append(self.changeUserBTN)
         if(self.User.getHP() != 9999):
             self.items.append(self.turnBTN)
-            
+        self.offset = 0
 
         self.selectedTXTField = ""
+
+    def scroll(self,scroll):
+        self.pos = (self.pos[0],self.pos[1]+scroll)
+        self.offset += scroll
+        for i in self.items:
+            i.scroll(scroll)
 
     def getUsername(self):
         return self.username
@@ -528,7 +608,8 @@ class DMUserBanner(FieldTool):
     def render(self,pos):
         if(not self.visible):
             return
-        self.pos = pos
+        self.pos = (pos[0],pos[1]+self.offset)
+        self.imagePos = (pos[0]+10,pos[1]+10+self.offset)
         if (self.showed or getCollision(self.pos[0],self.pos[1],self.size[0],self.size[1],0,0,True)) or \
            (self.showing and (getCollision(self.pos[0],self.pos[1],self.size[0]+685,self.size[1],0,0,True))):
             if(self.User.getHP() <= 0):

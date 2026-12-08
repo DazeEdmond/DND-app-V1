@@ -319,13 +319,13 @@ def main():
                     running = False
 
                 if et == pg.KEYDOWN:
-                    if e.key == pg.K_RIGHT:
+                    if e.key == pg.K_RIGHT or e.key == pg.K_d:
                         menu.moveUsers('R')
-                    if e.key == pg.K_LEFT:
+                    if e.key == pg.K_LEFT or e.key == pg.K_a:
                         menu.moveUsers('L')
 
                 if et == pg.MOUSEBUTTONDOWN:
-                    action = menu.getClickedOnes(x,y)
+                    action = menu.getClickedOnes(x,y,e.button)
                     print("tuki?",action)
                     if action == 1: #start reading text
                         TXTng = True
@@ -423,11 +423,10 @@ def main():
                     elif action == 70:
                         msg = interface.sendTDialog()
                     elif action == 93:
-                        files = interface.sendSoundFiles()
+                        files = interface.sendAllFiles()
                         if(interface.playersIn()):
                             for f in files:
                                 sendFile(f,"ALL|DM|sndFile-")
-
                     elif action in dice: #throw a dice
                         num = randint(1,action)
                         if(interface.getMode()=="Attack" and interface.onBattle()):

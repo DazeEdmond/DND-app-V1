@@ -5,7 +5,7 @@ import pickle as pkl
 from tkinter import filedialog as tkfd
 import os
 import shutil
-from Utilities import BTN,Dialog,Image,FileDialog,TXTField,ComboBox,Dice,UserBanner,DMUserBanner,GroupOfItems,ScrollArea
+from Utilities import BTN,Dialog,Image,FileDialog,TXTField,ComboBox,Dice,UserBanner,DMUserBanner,GroupOfItems,ScrollArea,UserSelectBTN
 from Utilities import Green,Red,White,Black,LightGray,Gray,Yellow
 from Minigames import Enemy,EnemyFile,TextDialog,TextDialogFile
 from Users import DM
@@ -57,6 +57,7 @@ class Menu:
         
     def startLogin(self):
         self.screenItems.append(BTN(self.W,(515,325),(250,70),self.font,0,"Add Character",Yellow))
+        self.screenItems.append(BTN(self.W,(1070,670),(200,40),self.font,-2,"[Clean files]",Red))
         #Iter users
         directory = "chrctrs\\"
         cntnt = os.listdir(directory)
@@ -66,7 +67,7 @@ class Menu:
                 #poner perfiles
                 with open(directory+cntnt[f],"rb") as u:
                     user = pkl.load(u)
-                    self.screenItems.append(BTN(self.W,(515+(f+1)*270,325),(250,70),self.font,f+4,user.getName(),Yellow))
+                    self.screenItems.append(UserSelectBTN(self.W,(515+(f+1)*320,70),(270,540),self.font,f+4,user,Yellow))
 
     def startAddChar(self):
         self.screenItems.append(TXTField(self.W,(420,219),(400,50),self.font,Yellow,Black))
@@ -98,6 +99,47 @@ class Menu:
 
         return valid
     
+    def removeSessionFiles(self):
+        try:
+            cntnt = []
+            directory = "sessionFiles\\music\\"
+            cntnt = os.listdir(directory)
+            for f in range(0,len(cntnt)):
+                if(os.path.isfile(directory+cntnt[f])):
+                    # print("removing ",directory+cntnt[f])
+                    os.remove(directory+cntnt[f])
+
+            directory = "sessionFiles\\sound\\"
+            cntnt = os.listdir(directory)
+            for f in range(0,len(cntnt)):
+                if(os.path.isfile(directory+cntnt[f])):
+                    # print("removing ",directory+cntnt[f])
+                    os.remove(directory+cntnt[f])
+
+            directory = "sessionFiles\\images\\"
+            cntnt = os.listdir(directory)
+            for f in range(0,len(cntnt)):
+                if(os.path.isfile(directory+cntnt[f])):
+                    # print("removing ",directory+cntnt[f])
+                    os.remove(directory+cntnt[f])
+
+            directory = "sessionFiles\\enemies\\"
+            cntnt = os.listdir(directory)
+            for f in range(0,len(cntnt)):
+                if(os.path.isfile(directory+cntnt[f])):
+                    # print("removing ",directory+cntnt[f])
+                    os.remove(directory+cntnt[f])
+
+            directory = "sessionFiles\\dialogs\\"
+            cntnt = os.listdir(directory)
+            for f in range(0,len(cntnt)):
+                if(os.path.isfile(directory+cntnt[f])):
+                    # print("removing ",directory+cntnt[f])
+                    os.remove(directory+cntnt[f])
+
+        except Exception as e:
+            print("Couldn´t remove the files")
+
     def loadLogin(self):
         self.W.fill(Black)
 
@@ -134,13 +176,13 @@ class Menu:
         offset = 0
         change = True
         if direction == 'R':
-            offset = -270
+            offset = -320
             if self.UsersOffset <= self.UserLen-1:
                 self.UsersOffset += 1
             else: 
                 change = False
         else:
-            offset = 270
+            offset = 320
             if self.UsersOffset > 0:
                 self.UsersOffset -= 1
             else: 
@@ -148,11 +190,13 @@ class Menu:
 
         if change:
             for i in self.screenItems:
-                if(type(i) == BTN and not self.creatingChar):
+                if((type(i) == BTN or type(i) == UserSelectBTN) and not self.creatingChar and i.text != "[Clean files]"):
                     i.pos = (i.pos[0]+offset,i.pos[1])
-                    i.centerText()
-                               
-    def getClickedOnes(self,x,y):
+                    if(type(i) == BTN):
+                        i.centerText()
+                    
+    def getClickedOnes(self,x,y,eb):
+        print(eb)
         action = []
         comboClick = False
         goToInterface = False
@@ -197,7 +241,9 @@ class Menu:
                     else:
                         self.changeCreatingChar()
                         return -1
-
+                if a == -2:
+                    self.removeSessionFiles()
+                    return -1
                 action.append(a)
                 if(self.selectedCBox and self.selectedCombo.collideWItems(x,y)):
                     action = action[:-1]
@@ -210,6 +256,21 @@ class Menu:
                     elif(a == 17):
                         self.changeCreatingChar()
                     else:
+                        if(eb == 3):
+                            user = self.getUserByIndex(a).getName()
+                            try:
+                                if(os.path.isfile("chrctrs\\"+user+".CHRCTR")):
+                                    os.remove("chrctrs\\"+user+".CHRCTR")
+                                if(os.path.isfile("sessionFiles\\chrctrImages\\"+user+"PFP.jpg")):
+                                    os.remove("chrctrs\\"+user+"PFP.jpg")
+                                if(os.path.isfile("sessionFiles\\chrctrImages\\"+user+"PFP.jpg")):
+                                    os.remove("chrctrs\\"+user+"PFP.png")
+                            except Exception as e:
+                                print("Couldn´t remove the files")
+                            self.cleanScreenItems()
+                            self.UsersOffset = 0
+                            self.startLogin()
+                            return -1
                         goToInterface = True
                         self.User = self.getUserByIndex(a)
         
@@ -262,6 +323,10 @@ class Interface:
         self.GroupSelected = ""
         self.TextDialogs = []
         self.TextDialogIndex = -1
+        
+        self.bannerOffset = 0
+        self.bannerOverflow = False
+        self.maxBannerOffset = 0
 
     def setDMUI(self,flag):
         self.DMUI = flag
@@ -769,10 +834,20 @@ class Interface:
                             Adv[6],Adv[7],Adv[8],Adv[9])
         self.Users[Adv[0]] = nADV
 
-        if type(self.User) == DM:
-            self.banners.append(DMUserBanner(self.W,(15,len(self.banners)*120+135),self.font,self.Sfont,Adv[8],(255,255,255),Black,nADV))
-        else:
-            self.banners.append(UserBanner(self.W,(15,len(self.banners)*120+135),self.font,self.Sfont,Adv[8],(255,255,255),Black,nADV))
+        for i in range(0,10):
+            banner = ""
+            if type(self.User) == DM:
+                banner = DMUserBanner(self.W,(15,len(self.banners)*120+135),self.font,self.Sfont,Adv[8],(255,255,255),Black,nADV)
+            else:
+                banner = UserBanner(self.W,(15,len(self.banners)*120+135),self.font,self.Sfont,Adv[8],(255,255,255),Black,nADV)
+            self.banners.append(banner)
+        
+        self.bannerOverflow = len(self.banners)*115>=self.WSize[1]
+        self.maxBannerOffset = 0
+        for i in range(1,len(self.banners)+1):
+            if i*115>=self.WSize[1]:
+                self.maxBannerOffset+=152
+        print("max offset ", self.maxBannerOffset)
 
     def disconnectUser(self,u):
         UsersTXTBI = 7
@@ -788,6 +863,12 @@ class Interface:
                ub = i
         if ub!="":
             self.banners.remove(ub)
+
+        self.bannerOverflow = len(self.banners)*115>=self.WSize[1]
+        self.maxBannerOffset = 0
+        for i in range(1,len(self.banners)+1):
+            if i*115>=self.WSize[1]:
+                self.maxBannerOffset+=152
 
     def saveFile(self,dir,name,extension,verifyFlag,obj):
         directory = dir
@@ -938,6 +1019,18 @@ class Interface:
             self.TextDialogs[self.TextDialogIndex].render()
 
     def getClickedOnes(self,x,y,eb):
+        if(x<130 and self.bannerOverflow and eb!=1):
+            scroll = 0
+            if eb == 4 and self.bannerOffset>0:
+                scroll = 20
+            if eb == 5 and self.bannerOffset<self.maxBannerOffset:
+                scroll = -20
+            self.banner.scroll(scroll)
+            for b in self.banners:
+                b.scroll(scroll)
+            self.bannerOffset-=scroll
+            return -1
+        
         if(self.TextDialogIndex != -1):
             self.TextDialogs.pop()
             self.TextDialogIndex -= 1
@@ -965,8 +1058,10 @@ class Interface:
             if type(i) == ScrollArea:
                 if eb == 4:
                     i.scrollUp(True)
+                    return
                 if eb == 5:
                     i.scrollUp(False)
+                    return
                 if eb == 1:
                     i.clicked()
 
@@ -1158,6 +1253,9 @@ class Interface:
                 except Exception as e:
                     print("Already in")
                 self.screenItems[16].setPath(dest)
+
+        if 96 in action:
+            return 96
 
         if 1 in action:
             return 1
