@@ -323,7 +323,7 @@ def main():
                         menu.moveUsers('R')
                     if e.key == pg.K_LEFT:
                         menu.moveUsers('L')
-                
+
                 if et == pg.MOUSEBUTTONDOWN:
                     action = menu.getClickedOnes(x,y)
                     print("tuki?",action)
@@ -381,7 +381,7 @@ def main():
                     running = False
                     Client.close()
                 if et == pg.MOUSEBUTTONDOWN:
-                    action = interface.getClickedOnes(x,y)
+                    action = interface.getClickedOnes(x,y,e.button)
                     print("tuki?",action)
                     msg = ""
                     if action == 1: #start reading text

@@ -2,11 +2,12 @@ import pygame as pg
 import Users as u
 import random
 import pickle as pkl
+from tkinter import filedialog as tkfd
 import os
 import shutil
-from Utilities import BTN,Dialog,Image,FileDialog,TXTField,ComboBox,Dice,UserBanner,DMUserBanner,GroupOfItems
+from Utilities import BTN,Dialog,Image,FileDialog,TXTField,ComboBox,Dice,UserBanner,DMUserBanner,GroupOfItems,ScrollArea
 from Utilities import Green,Red,White,Black,LightGray,Gray,Yellow
-from Minigames import Enemy,TextDialog
+from Minigames import Enemy,EnemyFile,TextDialog,TextDialogFile
 from Users import DM
 
 #####################################################################
@@ -272,6 +273,9 @@ class Interface:
         else:
             self.banner = UserBanner(self.W,(15,15),self.font,self.Sfont,user.getProfPic(),Black,(255,255,255),user)
 
+    def showError(self,txt,color):
+        self.screenItems.append(Dialog(self.W,(self.WSize[0]//2-len(txt)*10-10,self.WSize[1]//2-50),(300,100),self.font,txt,
+                                                           35,1,self.screenItems,color,Black))
 
     def changeConected(self):
         self.conected = not self.conected
@@ -316,7 +320,84 @@ class Interface:
 
     def onBattle(self):
         return self.Enemy != []
+
+    def textWrap(self,text,size):
+        if(text == ""):
+            return []
+
+        lines = []
+        line = ""
+        for c in text:
+            line += c
+            if(self.font.size(line)[0] > size[0]-20):
+                ch = line[-1]
+                line = line[:-1]
+                lines.append(line)
+                line = ""+ch
+        lines.append(line)
+        return lines
     
+    def showNemyFiles(self,txt,pos):
+        args = txt.split("#")
+        pg.draw.rect(self.W,LightGray,(pos[0],pos[1],300,140),border_radius=20)
+        nameText = self.font.render(args[0],True,Black)
+        self.W.blit(nameText,(pos[0]+100,pos[1]-5))
+        hpText = self.font.render("HP: "+args[1],True,Black)
+        self.W.blit(hpText,(pos[0]+100,pos[1]+25))
+        atqText = self.font.render("ATQ: "+args[2],True,Black)
+        self.W.blit(atqText,(pos[0]+100,pos[1]+55))
+        themeText = self.font.render(os.path.basename(args[4]),True,Black)
+        self.W.blit(themeText,(pos[0]+100,pos[1]+85))
+        try:
+            image = pg.image.load(args[3])
+        except FileNotFoundError:
+            image = pg.image.load("Images\\sampleUser.png")
+        image = pg.transform.scale(image,(85,85))
+        self.W.blit(image,(pos[0]+10,pos[1]+10))
+    def showMusicFiles(self,txt,pos):
+        pg.draw.rect(self.W,LightGray,(pos[0],pos[1],220,50),border_radius=20)
+        nameText = self.font.render(txt,True,Black)
+        self.W.blit(nameText,(pos[0]+5,pos[1]-5))
+    def showDialogFiles(self,txt,pos):
+        pg.draw.rect(self.W,LightGray,(pos[0],pos[1],670,100),border_radius=20)
+        args = txt.split("#")
+        nameText = self.font.render(args[0],True,Black)
+        self.W.blit(nameText,(pos[0]+12,pos[1]-10))
+        
+        textLines = []
+        resText = ""
+        for c in args[1]:
+            textSpace = self.font.size(resText+c)
+            charHeight = self.font.size("Char")
+            textLines = self.textWrap(resText+c,(670,110))
+            if((charHeight[1]-20)*len(textLines)<100-10):
+                resText += c
+            else:
+                textLines.pop()
+
+        tpos=0
+        for t in textLines:
+            Text = self.font.render(t,True,Black)
+            self.W.blit(Text,(pos[0]+10,pos[1]+20+tpos*30))
+            tpos+=1
+
+    def setNemyFiles(self,txt):
+        args = txt.split("#")
+        self.screenItems[2].setPath(args[3])
+        self.screenItems[4].setPath(args[0])
+        self.screenItems[5].setPath(args[1])
+        self.screenItems[6].setPath(args[2])
+        self.screenItems[7].setPath(os.path.relpath(args[4], start=""))
+    def setMusicFiles(self,txt):
+        self.screenItems[12].setPath(os.path.relpath(txt, start=""))
+    def setSoundFiles(self,txt):
+        self.screenItems[16].setPath(os.path.relpath(txt, start=""))
+    def setDialogFiles(self,txt):
+        args = txt.split("#")
+        self.screenItems[26].setPath(os.path.relpath(args[0], start=""))
+        self.screenItems[27].setPath(os.path.relpath(args[1], start=""))
+        self.screenItems[28].setPath(os.path.relpath(args[2], start=""))
+
     def startGame(self):
         #DICE
         self.screenItems.append(BTN(self.W,(895,430),(50,50),self.font,4,"4",Yellow,enabled=False))
@@ -338,9 +419,10 @@ class Interface:
         self.GroupItems.clear()
 
         #Groups of Items
-        self.GroupItems.append(GroupOfItems(self.W,"Battle",(180,425),(170,470),(280,360),(120,120),(585,350),self.font,"Images\\sampleUser.png",color=Gray))#Group 0
-        self.GroupItems.append(GroupOfItems(self.W,"OST",(345,425),(320,470),(430,310),(120,120),(400,400),self.font,"Images\\sampleUser.png",color=Gray))#Group 1
-        self.GroupItems.append(GroupOfItems(self.W,"Text",(490,425),(470,470),(580,390),(120,120),(690,320),self.font,"Images\\sampleUser.png",color=Gray))#Group 2
+        self.GroupItems.append(GroupOfItems(self.W,"Battle",(180,425),(170,470),(280,360),(120,120),(900,350),self.font,"Images\\sampleUser.png",color=Gray))#Group 0
+        self.GroupItems.append(GroupOfItems(self.W,"OST",(345,425),(320,470),(430,310),(120,120),(840,400),self.font,"Images\\sampleUser.png",color=Gray))#Group 1
+        self.GroupItems.append(GroupOfItems(self.W,"Text",(490,425),(470,470),(580,10),(120,120),(690,690),self.font,"Images\\sampleUser.png",color=Gray))#Group 2
+        self.GroupItems.append(GroupOfItems(self.W,"Files",(635,425),(620,470),(730,390),(120,120),(220,255),self.font,"Images\\sampleUser.png",color=Gray))#Group 3
 
         #Screen Items
         self.screenItems.append(TXTField(self.W,(170,320),(600,50),self.font,White,Black))#item 0
@@ -379,26 +461,36 @@ class Interface:
         self.screenItems.append(TXTField(self.W,(755,530),(90,45),self.font,White,Black,AC="1234567890",GroupIndex=0,visible=False))#item 22
         self.screenItems.append(BTN(self.W,(755,580),(90,40),self.font,35,"Heal",Green,GroupIndex=0,visible=False))#item 23
         self.screenItems.append(BTN(self.W,(315,730),(100,50),self.font,36,"Attack",Red))#item 24
-        self.screenItems.append(BTN(self.W,(300,645),(150,55),self.font,37,"Send Files",Yellow,GroupIndex=0,visible=False))#item 25
-        self.screenItems.append(BTN(self.W,(440,645),(150,55),self.font,38,"Send Files",Yellow,GroupIndex=1,visible=False))#item 26
-
         #Save enemy File WIP
-        self.screenItems.append(BTN(self.W,(470,645),(90,55),self.font,39,"Save",Yellow,GroupIndex=0,visible=False))#item 27
-        self.screenItems.append(TXTField(self.W,(590,400),(670,45),self.font,Black,White,GroupIndex=2,visible=False))#item 28
-        self.screenItems.append(TXTField(self.W,(590,460),(670,180),self.font,Black,White,wrap=True,GroupIndex=2,visible=False))#item 29
-        self.screenItems.append(ComboBox(self.W,(590,645),(180,50),self.font,White,Black,GroupIndex=2,visible=False))#item 30
+        self.screenItems.append(BTN(self.W,(470,645),(90,55),self.font,39,"Save",Yellow,GroupIndex=0,visible=False))#item 25
+        self.screenItems.append(TXTField(self.W,(590,20),(670,45),self.font,Black,White,GroupIndex=2,visible=False))#item 26
+        self.screenItems.append(TXTField(self.W,(590,80),(670,180),self.font,Black,White,wrap=True,GroupIndex=2,visible=False))#item 27
+        self.screenItems.append(ComboBox(self.W,(590,265),(180,50),self.font,White,Black,GroupIndex=2,visible=False))#item 28
         self.screenItems[-1].setItems(["BV1.mp3","BV2.mp3","GV1.mp3","GV2.mp3","OldGuy.mp3"])
-        self.screenItems.append(BTN(self.W,(1170,645),(90,55),self.font,70,"Send",Yellow,GroupIndex=2,visible=False))#item 31
+        self.screenItems.append(BTN(self.W,(1170,265),(90,55),self.font,70,"Send",Yellow,GroupIndex=2,visible=False))#item 29
 
         #Load Music and Load Sound
-        self.screenItems.append(FileDialog(self.W,(710,645),(110,55),self.font,"Load Music",
-                                           (("All","*.*"),("mp3","*.mp3")),"LMusic",
-                                           self.screenItems[12],(224,224,35),GroupIndex=1,visible=False))#item 32
-    
-        self.screenItems.append(FileDialog(self.W,(595,645),(110,55),self.font,"Load Sound",
-                                           (("All","*.*"),("mp3","*.mp3")),"LSound",
-                                           self.screenItems[16],(224,224,35),GroupIndex=1,visible=False))#item 33
-    
+        self.screenItems.append(BTN(self.W,(710,645),(110,55),self.font,94,"LMusic",Yellow,GroupIndex=1,visible=False))#item 30
+        self.screenItems.append(BTN(self.W,(595,645),(110,55),self.font,95,"LSound",Yellow,GroupIndex=1,visible=False))#item 31
+
+        #Upload files to the main directory
+        self.screenItems.append(BTN(self.W,(740,400),(200,55),self.font,90,"Upload sound",Yellow,GroupIndex=3,visible=False))#item 32
+        self.screenItems.append(BTN(self.W,(740,460),(200,55),self.font,91,"Upload music",Yellow,GroupIndex=3,visible=False))#item 33
+        self.screenItems.append(BTN(self.W,(740,520),(200,55),self.font,92,"Upload img",Yellow,GroupIndex=3,visible=False))#item 34
+        self.screenItems.append(BTN(self.W,(740,580),(200,55),self.font,93,"Send new files",Yellow,GroupIndex=3,visible=False))#item 35
+        self.screenItems.append(BTN(self.W,(1060,265),(90,55),self.font,71,"Save",Yellow,GroupIndex=2,visible=False))#item 36
+
+        self.screenItems.append(TXTField(self.W,(870,265),(170,55),self.font,Black,White,GroupIndex=2,visible=False))#item 37
+
+        self.screenItems.append(ScrollArea(self.W,(870,395),(300,300),(300,140),"sessionFiles\\enemies\\",".nemy",
+                                            self.showNemyFiles,self.setNemyFiles,self.font,GroupIndex=0,visible=False))
+        self.screenItems.append(ScrollArea(self.W,(820,340),(220,370),(220,50),"sessionFiles\\music\\",".mp3",
+                                            self.showMusicFiles,self.setMusicFiles,self.font,GroupIndex=1,visible=False,object=False))
+        self.screenItems.append(ScrollArea(self.W,(1040,340),(220,370),(220,50),"sessionFiles\\sound\\",".mp3",
+                                            self.showMusicFiles,self.setSoundFiles,self.font,GroupIndex=1,visible=False,object=False))
+        self.screenItems.append(ScrollArea(self.W,(590,360),(670,400),(670,100),"sessionFiles\\dialogs\\",".dlg",
+                                            self.showDialogFiles,self.setDialogFiles,self.font,GroupIndex=2,visible=False))
+
     def write(self,key):
         self.selectedTXTField.write(key)
 
@@ -409,7 +501,7 @@ class Interface:
 
         msg = self.selectedTXTField.getResult()
         rcptr = self.screenItems[UsersTXTBI].getResult()
-                
+
         me = self.User.getName()
         empty = self.selectedTXTField.isEmpty()
         self.selectedTXTField.clean()
@@ -512,7 +604,7 @@ class Interface:
         return "ALL|DM|usrDMG-"+self.screenItems[1].getResult()+"$"+str(self.Enemy[0].getAtq())
 
     def sendTDialog(self):
-        return "ALL|DM|TXTDialog-"+self.screenItems[28].getResult()+"$"+self.screenItems[29].getResult()+"$"+self.screenItems[30].getResult()
+        return "ALL|DM|TXTDialog-"+self.screenItems[26].getResult()+"$"+self.screenItems[27].getResult()+"$"+self.screenItems[28].getResult()
 
     def chargeUser(self,charge):
         num = 0
@@ -662,18 +754,38 @@ class Interface:
         if ub!="":
             self.banners.remove(ub)
 
+    def saveFile(self,dir,name,extension,verifyFlag,obj):
+        directory = dir
+        if(verifyFlag):
+            FName = name + extension
+            with open(directory+FName,"wb") as f:
+                pkl.dump(obj,f)
+            self.showError("Saved",Green)
+
     def verifyEnemyFields(self):
         flag = True
         if(self.screenItems[2].getResult() == ""):
             flag = False
         if(self.screenItems[4].getResult() == ""):
             flag = False
+        if(self.screenItems[5].getResult() == ""):
+            flag = False
         if(self.screenItems[6].getResult() == ""):
             flag = False
         if(self.screenItems[7].getResult() == ""):
             flag = False
         return flag
-        
+
+    def verifyDialogFields(self):
+        flag = True
+        if(self.screenItems[26].getResult() == ""):
+            flag = False
+        if(self.screenItems[27].getResult() == ""):
+            flag = False
+        if(self.screenItems[37].getResult() == ""):
+            flag = False
+        return flag
+
     def appendMSG(self,msg):
         if(len(self.msgs)>=20):
             self.msgs = self.msgs[10:]
@@ -790,8 +902,7 @@ class Interface:
         if(self.TextDialogIndex != -1):
             self.TextDialogs[self.TextDialogIndex].render()
 
-    def getClickedOnes(self,x,y):
-
+    def getClickedOnes(self,x,y,eb):
         if(self.TextDialogIndex != -1):
             self.TextDialogs.pop()
             self.TextDialogIndex -= 1
@@ -816,6 +927,14 @@ class Interface:
         
         for i in validClickedItems:
             a = i.isClicked(x,y)
+            if type(i) == ScrollArea:
+                if eb == 4:
+                    i.scrollUp(True)
+                if eb == 5:
+                    i.scrollUp(False)
+                if eb == 1:
+                    i.clicked()
+
             if(a!=-1):
                 action.append(a)
                 if(self.selectedCBox and self.selectedCombo.collideWItems(x,y)):
@@ -900,30 +1019,10 @@ class Interface:
             self.screenItems[7].setPath(dest)
             return 37
 
-        if 38 in action:
-            musicPath = self.screenItems[12].getResult()
-            soundPath = self.screenItems[16].getResult()
-            if musicPath != "":
-                fname,ext = os.path.splitext(musicPath)
-                name = os.path.basename(fname)
-                dest = "sessionFiles/music/"+name+ext
-                try:
-                    shutil.copy(musicPath,dest)
-                except Exception as e:
-                    print("Already in")
-                self.screenItems[12].setPath(dest)
-                
-            if soundPath != "":
-                fname,ext = os.path.splitext(soundPath)
-                name = os.path.basename(fname)
-                dest = "sessionFiles/sound/"+name+ext
-                try:
-                    shutil.copy(soundPath,dest)
-                except Exception as e:
-                    print("Already in")
-                self.screenItems[16].setPath(dest)
-
-            return 38
+        if 39 in action:
+            self.saveFile("sessionFiles\\enemies\\",self.screenItems[4].getResult(),".nemy",self.verifyEnemyFields(),
+                          EnemyFile(self.screenItems[4].getResult(),self.screenItems[5].getResult(),self.screenItems[6].getResult(),
+                                    self.screenItems[2].getResult(),self.screenItems[7].getResult()))
         
         if 41 in action:
             return 41
@@ -956,10 +1055,71 @@ class Interface:
             return 62
 
         if 70 in action:
-            author = self.screenItems[28].getResult()
-            text = self.screenItems[29].getResult()
+            author = self.screenItems[26].getResult()
+            text = self.screenItems[27].getResult()
             if author != "" and text != "":
                 return 70
+
+        if 71 in action:
+            self.saveFile("sessionFiles\\dialogs\\",self.screenItems[37].getResult(),".dlg",self.verifyDialogFields(),
+                          TextDialogFile(self.screenItems[26].getResult(),self.screenItems[27].getResult(),self.screenItems[28].getResult()))
+
+        if 90 in action:
+            soundPath = tkfd.askopenfilename(title="Find a sound",filetypes=(("All","*.*"),("mp3","*.mp3")))
+            if soundPath != "":
+                fname,ext = os.path.splitext(soundPath)
+                name = os.path.basename(fname)
+                dest = "sessionFiles/sound/"+name+ext
+                try:
+                    shutil.copy(soundPath,dest)
+                except Exception as e:
+                    print("Already in")
+
+        if 91 in action:
+            musicPath = tkfd.askopenfilename(title="Find a sound",filetypes=(("All","*.*"),("mp3","*.mp3")))
+            if musicPath != "":
+                fname,ext = os.path.splitext(musicPath)
+                name = os.path.basename(fname)
+                dest = "sessionFiles/music/"+name+ext
+                try:
+                    shutil.copy(musicPath,dest)
+                except Exception as e:
+                    print("Already in")
+
+        if 92 in action:
+            imgPath = tkfd.askopenfilename(title="Find an image",filetypes=(("PNG","*.png"),("JPG","*.jpg"),("All Files","*.*")))
+            if imgPath != "":
+                fname,ext = os.path.splitext(imgPath)
+                name = os.path.basename(fname)
+                dest = "sessionFiles/images/"+name+ext
+                try:
+                    shutil.copy(imgPath,dest)
+                except Exception as e:
+                    print("Already in")
+
+        if 94 in action:
+            musicPath = self.screenItems[12].getResult()
+            if musicPath != "":
+                fname,ext = os.path.splitext(musicPath)
+                name = os.path.basename(fname)
+                dest = "sessionFiles/music/"+name+ext
+                try:
+                    shutil.copy(musicPath,dest)
+                except Exception as e:
+                    print("Already in")
+                self.screenItems[12].setPath(dest)
+
+        if 95 in action:
+            soundPath = self.screenItems[16].getResult()            
+            if soundPath != "":
+                fname,ext = os.path.splitext(soundPath)
+                name = os.path.basename(fname)
+                dest = "sessionFiles/sound/"+name+ext
+                try:
+                    shutil.copy(soundPath,dest)
+                except Exception as e:
+                    print("Already in")
+                self.screenItems[16].setPath(dest)
 
         if 1 in action:
             return 1

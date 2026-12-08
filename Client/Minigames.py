@@ -77,6 +77,16 @@ class Enemy:
         self.HP = min(self.HP + heal,self.HPC)
         self.HPBarSize = self.size[0]*self.HP/self.HPC
 
+class EnemyFile:
+    def __init__(self,name,hp,atq,pfp,theme):
+        self.name = name
+        self.hp = hp
+        self.atq = atq
+        self.pfp = pfp
+        self.theme = theme
+    def getFile(self):
+        return self.name+"#"+self.hp+"#"+self.atq+"#"+self.pfp+"#"+self.theme
+
 #Class TextDialog
 class TextDialog:
     def __init__(self,window,pos,size,font,name,text,VL,Slist):
@@ -125,3 +135,12 @@ class TextDialog:
                 line = ""+ch
         lines.append(line)
         return lines
+
+class TextDialogFile:
+    def __init__(self,name,text,VL):
+        self.name = name
+        self.text = text
+        self.VL = VL
+
+    def getFile(self):
+        return self.name+"#"+self.text+"#"+self.VL

@@ -1,4 +1,6 @@
 import pygame as pg
+import os
+import pickle as pkl
 from tkinter import filedialog as tkfd
 from random import randint
 
@@ -161,7 +163,7 @@ class FileDialog(FieldTool):
 
     def isClicked(self,x,y):
         if(self.visible and getCollision(self.pos[0],self.pos[1],self.size[0],self.size[1],x,y)):
-            self.path = tkfd.askopenfilename(title=self.title,filetypes=self.types)
+            self.path = tkfd.askopenfilename(title=self.title,filetypes=self.types,initialdir="sessionFiles")
             self.dest.setPath(self.path)
         return -1
     
@@ -322,6 +324,11 @@ class ComboBox(FieldTool):
             pg.draw.rect(self.W,self.ACTcolor,(self.pos[0],YItemPos+i*self.size[1],self.size[0],self.size[1]),border_radius=20)
             nameText = self.font.render(self.items[i],True,self.fontColor)
             self.W.blit(nameText,(self.textPos[0],YTextPos+i*self.size[1]))
+
+    def setPath(self,txt):
+        for i in range(0,len(self.items)):
+            if self.items[i] == txt:
+                self.selectedItem = i
 
     def getItemClick(self,x,y):
         if(not self.visible):
@@ -673,3 +680,77 @@ class GroupOfItems(FieldTool):
             self.path = path
             self.image = pg.image.load(self.path)
             self.image = pg.transform.scale(self.image,self.size)
+
+#class ScrollArea
+class ScrollArea(FieldTool):
+    def __init__(self,window,pos,size,fileSize,dir,extension,showFunc,setFunc,font,GroupIndex="",visible=True,fontColor=(255,255,255),showed=False,object=True):
+        super().__init__(window,pos,size,font,Gray,fontColor,textPos=(0,0),text="",GroupIndex=GroupIndex,visible=visible)
+        self.showed = showed
+        self.showing = False
+        self.object = object
+        self.dir = dir
+        self.showFunc = showFunc
+        self.setFunc = setFunc
+        self.extension = extension
+        self.fileSize = fileSize
+        self.offset = 0
+        self.overflow = len(os.listdir(self.dir))*(self.fileSize[1]+5)+self.pos[1]>=self.pos[1]+self.size[1]
+        self.maxOffset = 0
+        for i in range(1,len(os.listdir(self.dir))+1):
+            if i*(self.fileSize[1]+5)+self.pos[1]>=self.pos[1]+self.size[1]:
+                self.maxOffset+=1
+
+    def getResult(self):
+        return self.path
+
+    def OnGroup(self):
+        return self.showing
+
+    def render(self):
+        if(not self.visible):
+            return
+        
+        cntnt = os.listdir(self.dir)
+        filePos = [self.pos[0],self.pos[1]]
+        for f in range(0+self.offset,len(cntnt)):
+            if(filePos[1]+self.fileSize[1]+5<=self.size[1]+self.pos[1]):
+                if(os.path.isfile(self.dir+cntnt[f]) and cntnt[f].endswith(self.extension)):
+                    if self.object:
+                        with open(self.dir+cntnt[f],"rb") as u:
+                            data = pkl.load(u)
+                            self.showFunc(data.getFile(),(filePos[0],filePos[1]))
+                    else:
+                        self.showFunc(cntnt[f],(filePos[0],filePos[1]))
+            filePos[1] += self.fileSize[1]+5
+        if self.overflow:
+            if self.offset != 0:
+                pg.draw.rect(self.W,Yellow,(self.pos[0],self.pos[1]-30,self.size[0],30),border_radius=20)
+                Text = self.font.render("^",True,Black)
+                self.W.blit(Text,(self.pos[0]+self.size[0]/2-10,self.pos[1]-35))
+            if self.offset<self.maxOffset:
+                pg.draw.rect(self.W,Yellow,(self.pos[0],self.pos[1]+self.size[1]-30,self.size[0],30),border_radius=20)
+                Text = self.font.render("v",True,Black)
+                self.W.blit(Text,(self.pos[0]+self.size[0]/2-10,self.pos[1]+self.size[1]-45))
+
+    def clicked(self):
+        cntnt = os.listdir(self.dir)
+        filePos = [self.pos[0],self.pos[1]]
+        for f in range(0+self.offset,len(cntnt)):
+            if(filePos[1]+self.fileSize[1]+5<=self.size[1]+self.pos[1]):
+                if(os.path.isfile(self.dir+cntnt[f]) and cntnt[f].endswith(self.extension) and getCollision(filePos[0],filePos[1],self.fileSize[0],self.fileSize[1],0,0,click=True)):
+                    if self.object:
+                        with open(self.dir+cntnt[f],"rb") as u:
+                            data = pkl.load(u)
+                            self.setFunc(data.getFile())
+                    else:
+                        self.setFunc(self.dir+cntnt[f])
+            filePos[1] += self.fileSize[1]+5
+
+    def scrollUp(self,flag):
+        if getCollision(self.pos[0],self.pos[1],self.size[0],self.size[1],0,0,click=True):
+            if(flag):
+                if self.offset > 0:
+                    self.offset -= 1
+            else:
+                if self.offset < self.maxOffset:
+                    self.offset += 1
