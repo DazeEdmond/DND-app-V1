@@ -76,7 +76,7 @@ class Menu:
         self.screenItems.append(ComboBox(self.W,(420,419),(400,50),self.font,Yellow,Black))
         self.screenItems[2].setItems(["Caballero","Explorador","Alquimista","Mago"])
         self.screenItems.append(BTN(self.W,(725,650),(150,50),self.font,0,"Create",(75,0,125)))
-        self.screenItems.append(Image(self.W,(400,20),(150,150),self.font,"Images\\sampleUser.png"))
+        self.screenItems.append(Image(self.W,(400,20),(150,150),self.font,"Files\\sampleUser.png"))
         self.screenItems.append(FileDialog(self.W,(600,120),(170,50),self.font,"Find a profile picture :p",
                                            (("PNG","*.png"),("JPG","*.jpg"),("All Files","*.*")),"Profile Pic",
                                            self.screenItems[-1],(75,0,125)))
@@ -143,7 +143,7 @@ class Menu:
     def loadLogin(self):
         self.W.fill(Black)
 
-        image = pg.image.load("Images/MainBackground.png")#"Images\\sampleUser.png"
+        image = pg.image.load("Files/MainBackground.png") #"Files\\sampleUser.png"
         image = pg.transform.scale(image,(1280,720))
         self.W.blit(image,(0,0))
 
@@ -151,14 +151,20 @@ class Menu:
         if(self.creatingChar):
             pg.draw.rect(self.W,Yellow,(390,10,500,700))
 
-            nameText = self.font.render("Name:",True,(255,255,255))
-            self.W.blit(nameText,(420,170))
+            Text = self.font.render("Name:",True,(255,255,255))
+            self.W.blit(Text,(420,170))
 
-            nameText = self.font.render("Race:",True,(255,255,255))
-            self.W.blit(nameText,(420,270))
+            Text = self.font.render("Race:",True,(255,255,255))
+            self.W.blit(Text,(420,270))
 
-            nameText = self.font.render("Role:",True,(255,255,255))
-            self.W.blit(nameText,(420,370))
+            Text = self.font.render("Role:",True,(255,255,255))
+            self.W.blit(Text,(420,370))
+
+            Text = self.font.render("Role:",True,(255,255,255))
+            self.W.blit(Text,(0,670))
+        else:
+            Text = self.font.render("Left click to select user/Right click to delete user",True,(255,255,255))
+            self.W.blit(Text,(10,670))
 
         for i in self.screenItems:
             i.render()
@@ -215,7 +221,7 @@ class Menu:
                             role = self.screenItems[2].getResult()
                             pp = self.screenItems[4].getResult()
                             fname,ext = os.path.splitext(pp)
-                            if(pp != "Images\\sampleUser.png"):
+                            if(pp != "Files\\sampleUser.png"):
                                 npp = "sessionFiles\\chrctrImages/"+name+"PFP"+ext
                                 try:
                                     shutil.copy(pp,npp)
@@ -328,6 +334,13 @@ class Interface:
         self.bannerOverflow = False
         self.maxBannerOffset = 0
 
+        self.previewBackground = "RGB"
+        self.previewImageBackground = "Files\\sampleUser.png"
+        self.previewRGB = (75,0,125)
+        self.background = "RGB"
+        self.imageBackground = ""
+        self.RGBBackground = (75,0,125)
+
     def setDMUI(self,flag):
         self.DMUI = flag
 
@@ -365,6 +378,18 @@ class Interface:
         self.mode = ""
         self.GroupFocus = False
         self.GroupSelected = ""
+        self.TextDialogs = []
+        self.TextDialogIndex = -1
+        self.bannerOffset = 0
+        self.bannerOverflow = False
+        self.maxBannerOffset = 0
+        self.previewBackground = "RGB"
+        self.previewImageBackground = "Files\\sampleUser.png"
+        self.previewRGB = (75,0,125)
+        self.background = "RGB"
+        self.imageBackground = ""
+        self.RGBBackground = (75,0,125)
+
         self.startGame()
         self.stopMusic()
 
@@ -378,7 +403,11 @@ class Interface:
         return self.conected
 
     def getMsgFieldSelected(self):
-        return self.msgFieldSelected
+        if self.DMUI and self.selectedTXTField != self.screenItems[0]:
+            return False
+        if not self.DMUI and self.selectedTXTField != self.screenItems[6]:
+            return False
+        return self.msgFieldSelected 
     
     def getMode(self):
         return self.mode
@@ -416,7 +445,7 @@ class Interface:
         try:
             image = pg.image.load(args[3])
         except FileNotFoundError:
-            image = pg.image.load("Images\\sampleUser.png")
+            image = pg.image.load("Files\\sampleUser.png")
         image = pg.transform.scale(image,(85,85))
         self.W.blit(image,(pos[0]+10,pos[1]+10))
     def showMusicFiles(self,txt,pos):
@@ -484,27 +513,27 @@ class Interface:
         self.GroupItems.clear()
 
         #Groups of Items
-        self.GroupItems.append(GroupOfItems(self.W,"Battle",(180,425),(170,470),(280,360),(120,120),(900,350),self.font,"Images\\sampleUser.png",color=Gray))#Group 0
-        self.GroupItems.append(GroupOfItems(self.W,"OST",(345,425),(320,470),(430,310),(120,120),(840,400),self.font,"Images\\sampleUser.png",color=Gray))#Group 1
-        self.GroupItems.append(GroupOfItems(self.W,"Text",(490,425),(470,470),(580,10),(120,120),(690,690),self.font,"Images\\sampleUser.png",color=Gray))#Group 2
-        self.GroupItems.append(GroupOfItems(self.W,"Files",(635,425),(620,470),(730,390),(120,120),(220,255),self.font,"Images\\sampleUser.png",color=Gray))#Group 3
+        self.GroupItems.append(GroupOfItems(self.W,"Battle",(180,425),(170,470),(280,360),(120,120),(900,350),self.font,"Files\\sampleUser.png",color=Gray))#Group 0
+        self.GroupItems.append(GroupOfItems(self.W,"OST",(345,425),(320,470),(430,310),(120,120),(840,400),self.font,"Files\\sampleUser.png",color=Gray))#Group 1
+        self.GroupItems.append(GroupOfItems(self.W,"Text",(490,425),(470,470),(580,10),(120,120),(690,690),self.font,"Files\\sampleUser.png",color=Gray))#Group 2
+        self.GroupItems.append(GroupOfItems(self.W,"Files",(635,425),(620,470),(730,390),(120,120),(220,255),self.font,"Files\\sampleUser.png",color=Gray))#Group 3
 
         #Screen Items
         self.screenItems.append(TXTField(self.W,(170,320),(600,50),self.font,White,Black))#item 0
         self.selectedTXTField = self.screenItems[0]
         self.screenItems.append(ComboBox(self.W,(170,380),(200,50),self.font,White,Black))#item 1
         self.screenItems[1].setItems(["ALL"])
-        self.screenItems.append(Image(self.W,(300,380),(120,120),self.font,"Images\\sampleUser.png",GroupIndex=0,visible=False))#item 2
+        self.screenItems.append(Image(self.W,(300,380),(120,120),self.font,"Files\\sampleUser.png",GroupIndex=0,visible=False))#item 2
         self.screenItems.append(FileDialog(self.W,(300,510),(120,45),self.font,"Find a picture :p",
                                            (("PNG","*.png"),("JPG","*.jpg"),("All Files","*.*")),"Profile",
-                                           self.screenItems[-1],(224,224,35),GroupIndex=0,visible=False))#item3
+                                           self.screenItems[-1],Yellow,GroupIndex=0,visible=False))#item3
         self.screenItems.append(TXTField(self.W,(535,375),(200,45),self.font,White,Black,GroupIndex=0,visible=False))#item 4
         self.screenItems.append(TXTField(self.W,(535,420),(200,45),self.font,White,Black,AC="1234567890",GroupIndex=0,visible=False))#item 5
         self.screenItems.append(TXTField(self.W,(535,465),(200,45),self.font,White,Black,AC="1234567890",GroupIndex=0,visible=False))#item 6
         self.screenItems.append(TXTField(self.W,(535,510),(200,45),self.font,White,Black,canWrite=False,GroupIndex=0,visible=False))#item 7
         self.screenItems.append(FileDialog(self.W,(420,510),(115,45),self.font,"Find a theme",
                                            (("All","*.*"),("mp3","*.mp3")),"Theme",
-                                           self.screenItems[-1],(224,224,35),GroupIndex=0,visible=False))#item 8
+                                           self.screenItems[-1],Yellow,GroupIndex=0,visible=False))#item 8
         self.screenItems.append(BTN(self.W,(755,645),(90,55),self.font,31,"Send",Green,GroupIndex=0,visible=False))#item 9
         self.screenItems.append(BTN(self.W,(660,645),(90,55),self.font,32,"Stop",Red,GroupIndex=0,visible=False))#item 10
         self.screenItems.append(BTN(self.W,(565,645),(90,55),self.font,33,"Clear",LightGray,GroupIndex=0,visible=False))#item 11
@@ -512,13 +541,13 @@ class Interface:
         self.screenItems.append(TXTField(self.W,(540,320),(280,45),self.font,White,Black,canWrite=False,GroupIndex=1,visible=False))#item 12
         self.screenItems.append(FileDialog(self.W,(440,320),(95,45),self.font,"Find Music",
                                            (("All","*.*"),("mp3","*.mp3")),"Music",
-                                           self.screenItems[-1],(224,224,35),GroupIndex=1,visible=False))#item 13
+                                           self.screenItems[-1],Yellow,GroupIndex=1,visible=False))#item 13
         self.screenItems.append(BTN(self.W,(440,375),(380,40),self.font,41,"Play",Green,GroupIndex=1,visible=False))#item 14
         self.screenItems.append(BTN(self.W,(440,420),(380,40),self.font,42,"Stop",Red,GroupIndex=1,visible=False))#item 15
         self.screenItems.append(TXTField(self.W,(540,475),(280,45),self.font,White,Black,canWrite=False,GroupIndex=1,visible=False))#item 16
         self.screenItems.append(FileDialog(self.W,(440,475),(95,45),self.font,"Find Sound",
                                            (("All","*.*"),("mp3","*.mp3")),"Sound",
-                                           self.screenItems[-1],(224,224,35),GroupIndex=1,visible=False))#item 17
+                                           self.screenItems[-1],Yellow,GroupIndex=1,visible=False))#item 17
         self.screenItems.append(BTN(self.W,(440,525),(380,40),self.font,43,"Play",Green,GroupIndex=1,visible=False))#item 18
         self.screenItems.append(BTN(self.W,(440,570),(380,40),self.font,44,"Clear",LightGray,GroupIndex=1,visible=False))#item 19
         self.screenItems.append(TXTField(self.W,(755,405),(90,45),self.font,White,Black,AC="1234567890",GroupIndex=0,visible=False))#item 20
@@ -548,13 +577,22 @@ class Interface:
         self.screenItems.append(TXTField(self.W,(870,265),(170,55),self.font,Black,White,GroupIndex=2,visible=False))#item 37
 
         self.screenItems.append(ScrollArea(self.W,(870,395),(300,300),(300,140),"sessionFiles\\enemies\\",".nemy",
-                                            self.showNemyFiles,self.setNemyFiles,self.font,GroupIndex=0,visible=False))
+                                            self.showNemyFiles,self.setNemyFiles,self.font,GroupIndex=0,visible=False))#item 38
         self.screenItems.append(ScrollArea(self.W,(820,340),(220,370),(220,50),"sessionFiles\\music\\",".mp3",
-                                            self.showMusicFiles,self.setMusicFiles,self.font,GroupIndex=1,visible=False,object=False))
+                                            self.showMusicFiles,self.setMusicFiles,self.font,GroupIndex=1,visible=False,object=False))#item 39
         self.screenItems.append(ScrollArea(self.W,(1040,340),(220,370),(220,50),"sessionFiles\\sound\\",".mp3",
-                                            self.showMusicFiles,self.setSoundFiles,self.font,GroupIndex=1,visible=False,object=False))
+                                            self.showMusicFiles,self.setSoundFiles,self.font,GroupIndex=1,visible=False,object=False))#item 40
         self.screenItems.append(ScrollArea(self.W,(590,360),(670,400),(670,100),"sessionFiles\\dialogs\\",".dlg",
-                                            self.showDialogFiles,self.setDialogFiles,self.font,GroupIndex=2,visible=False))
+                                            self.showDialogFiles,self.setDialogFiles,self.font,GroupIndex=2,visible=False))#item 41
+        self.screenItems.append(BTN(self.W,(470,590),(260,55),self.font,80,"RGB background",Yellow))#item 42
+        self.screenItems.append(BTN(self.W,(200,655),(260,55),self.font,81,"send background",Yellow))#item 43
+        self.screenItems.append(Image(self.W,(750,590),(120,120),self.font,"Files\\sampleUser.png"))#item 44
+        self.screenItems.append(FileDialog(self.W,(470,655),(260,55),self.font,"Find a background :p",
+                                           (("PNG","*.png"),("JPG","*.jpg"),("All Files","*.*")),"Image background",
+                                           self.screenItems[-1],Yellow))#item 45
+        self.screenItems.append(TXTField(self.W,(200,590),(80,55),self.font,White,Black,AC="1234567890",maxChars=3))#item 46 R
+        self.screenItems.append(TXTField(self.W,(290,590),(80,55),self.font,White,Black,AC="1234567890",maxChars=3))#item 47 G
+        self.screenItems.append(TXTField(self.W,(380,590),(80,55),self.font,White,Black,AC="1234567890",maxChars=3))#item 48 B
 
     def write(self,key):
         self.selectedTXTField.write(key)
@@ -652,7 +690,7 @@ class Interface:
 
     def sendEnemyFiles(self):
         files = []
-        if self.screenItems[2].getResult() != "Images\\sampleUser.png":
+        if self.screenItems[2].getResult() != "Files\\sampleUser.png":
             files.append(self.screenItems[2].getResult())
         files.append(self.screenItems[7].getResult())
         return files
@@ -791,7 +829,7 @@ class Interface:
 
     def recvTDialog(self,author,text,VL):
         self.TextDialogs.reverse()
-        self.TextDialogs.append(TextDialog(self.W,(10,520),(1260,190),self.font,author,text,"Images\\"+VL,self.screenItems))
+        self.TextDialogs.append(TextDialog(self.W,(10,520),(1260,190),self.font,author,text,"Files\\"+VL,self.screenItems))
         self.TextDialogs.reverse()
         self.TextDialogIndex = len(self.TextDialogs)-1
         if(self.TextDialogIndex == 0):
@@ -834,13 +872,12 @@ class Interface:
                             Adv[6],Adv[7],Adv[8],Adv[9])
         self.Users[Adv[0]] = nADV
 
-        for i in range(0,10):
-            banner = ""
-            if type(self.User) == DM:
-                banner = DMUserBanner(self.W,(15,len(self.banners)*120+135),self.font,self.Sfont,Adv[8],(255,255,255),Black,nADV)
-            else:
-                banner = UserBanner(self.W,(15,len(self.banners)*120+135),self.font,self.Sfont,Adv[8],(255,255,255),Black,nADV)
-            self.banners.append(banner)
+        banner = ""
+        if type(self.User) == DM:
+            banner = DMUserBanner(self.W,(15,len(self.banners)*120+135),self.font,self.Sfont,Adv[8],(255,255,255),Black,nADV)
+        else:
+            banner = UserBanner(self.W,(15,len(self.banners)*120+135),self.font,self.Sfont,Adv[8],(255,255,255),Black,nADV)
+        self.banners.append(banner)
         
         self.bannerOverflow = len(self.banners)*115>=self.WSize[1]
         self.maxBannerOffset = 0
@@ -929,7 +966,7 @@ class Interface:
             else:
                 self.DMGEnemy(num+int(dice[3]))
 
-        self.screenItems.append(Dice(self.W,(1030,150),(80,80),self.font,"Images\\Dice.jpg",30,1,self.screenItems,Gray,(255,44,0),num))
+        self.screenItems.append(Dice(self.W,(1030,150),(80,80),self.font,"Files\\Dice.jpg",30,1,self.screenItems,Gray,(255,44,0),num))
 
     def loadMSGS(self):
         lenin = len(self.msgs)-1
@@ -943,9 +980,28 @@ class Interface:
                 self.W.blit(Text,(173,yPos))
             yPos-=50
         
+    def setBackground(self,bMode,path,r,g,b):
+        self.background = bMode
+        self.imageBackground = path
+        self.RGBBackground = (int(r),int(g),int(b))
+
+    def sendBakground(self):
+        return "ALL|DM|background-"+self.previewBackground+";"+self.previewImageBackground+";"+str(self.previewRGB[0])+";"+str(self.previewRGB[1])+";"+str(self.previewRGB[2])
+
     def loadGame(self):
         self.W.fill((75,0,125))
 
+        if self.background == "RGB":
+            self.W.fill(self.RGBBackground)
+        else:
+            try:
+                image = pg.image.load(self.imageBackground) #"Files\\sampleUser.png"
+                image = pg.transform.scale(image,(1280,720))
+                self.W.blit(image,(0,0))
+            except FileNotFoundError:
+                self.W.fill(self.RGBBackground)
+                self.background = "RGB"
+    
         #Dice zone
         pg.draw.rect(self.W,Yellow,(870,10,400,400),border_radius=20)
         #TextArea
@@ -975,6 +1031,20 @@ class Interface:
             if(i.getGroup() == self.GroupSelected):
                 i.setVisible(True)
                 extraItems.append(i)
+
+        if self.DMUI:
+            if self.screenItems[44].path != "Files\\sampleUser.png":
+                self.previewBackground = "Image"
+                self.previewImageBackground = self.screenItems[44].path
+            else:
+                self.previewBackground = "RGB"
+
+            if self.previewBackground == "RGB":
+                pg.draw.rect(self.W,self.previewRGB,(750,590,120,120),border_radius=0)
+                self.screenItems[44].setVisible(False)
+            else:
+                self.screenItems[44].setPath(self.previewImageBackground)
+                self.screenItems[44].setVisible(True)
 
         self.loadMSGS()
 
@@ -1111,7 +1181,7 @@ class Interface:
             return 32
             
         if 33 in action:
-            self.screenItems[2].setPath("Images\\sampleUser.png")
+            self.screenItems[2].setPath("Files\\sampleUser.png")
             self.screenItems[4].setPath("")
             self.screenItems[5].setPath("")
             self.screenItems[6].setPath("")
@@ -1130,7 +1200,7 @@ class Interface:
             imagePath = self.screenItems[2].getResult()
             themePath = self.screenItems[7].getResult()
             
-            if(imagePath != "Images\\sampleUser.png"):
+            if(imagePath != "Files\\sampleUser.png"):
                 fname,ext = os.path.splitext(imagePath)
                 dest = "sessionFiles/images/"+self.screenItems[4].getResult()+"PFP"+ext
                 try:
@@ -1193,6 +1263,16 @@ class Interface:
         if 71 in action:
             self.saveFile("sessionFiles\\dialogs\\",self.screenItems[37].getResult(),".dlg",self.verifyDialogFields(),
                           TextDialogFile(self.screenItems[26].getResult(),self.screenItems[27].getResult(),self.screenItems[28].getResult()))
+
+        if 80 in action:
+            if(self.screenItems[46].getResult() != "" and self.screenItems[47].getResult() != "" and self.screenItems[48].getResult() != ""):
+                self.previewBackground = "RGB"
+                self.previewRGB = (int(self.screenItems[46].getResult()),int(self.screenItems[47].getResult()),int(self.screenItems[48].getResult()))
+                self.previewImageBackground = "Files\\sampleUser.png"
+                self.screenItems[44].path = "Files\\sampleUser.png"
+        if 81 in action:
+            if(self.screenItems[46].getResult() != "" and self.screenItems[47].getResult() != "" and self.screenItems[48].getResult() != "") or (self.previewImageBackground != "Files\\sampleUser.png"):
+                return 81
 
         if 90 in action:
             soundPath = tkfd.askopenfilename(title="Find a sound",filetypes=(("All","*.*"),("mp3","*.mp3")))

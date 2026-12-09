@@ -41,7 +41,7 @@ class Enemy:
         try:
             self.image = pg.image.load(pfp)
         except FileNotFoundError:
-            self.image = pg.image.load("Images\\sampleUser.png")
+            self.image = pg.image.load("Files\\sampleUser.png")
         self.image = pg.transform.scale(self.image,size)
 
     def render(self):

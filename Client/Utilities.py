@@ -130,7 +130,7 @@ class Image(FieldTool):
         try:
             self.image = pg.image.load(self.path)
         except FileNotFoundError:
-            self.image = pg.image.load("Images\\sampleUser.png")
+            self.image = pg.image.load("Files\\sampleUser.png")
         self.image = pg.transform.scale(self.image,size)
         self.evt = evt
 
@@ -144,8 +144,11 @@ class Image(FieldTool):
 
     def setPath(self,path):
         if(path!=''):
-            self.path = path
-            self.image = pg.image.load(self.path)
+            try:
+                self.image = pg.image.load(path)
+                self.path = path
+            except FileNotFoundError:
+                self.image = pg.image.load("Files\\sampleUser.png")
             self.image = pg.transform.scale(self.image,self.size)
 
     def isClicked(self,x,y):
@@ -156,8 +159,8 @@ class Image(FieldTool):
 #class FileDialog
 class FileDialog(FieldTool):
     def __init__(self,window,pos,size,font,title,types,text,dest,color=Black,fontColor=(255,255,255),GroupIndex="",visible=True):
-        super().__init__(window,pos,size,font,color,fontColor,(((size[0]/2)-len(text)*6)/2+pos[0],
-                                                                            (size[1]/2)-27+pos[1]),
+        text_surface = font.render(text, True, fontColor)
+        super().__init__(window,pos,size,font,color,fontColor,(pos[0]+(size[0]-text_surface.get_width())//2,pos[1]+(size[1]-font.get_height())//2),
                                                                              True,text,GroupIndex=GroupIndex,visible=visible)
         self.path = ""
         self.dest = dest
@@ -167,6 +170,8 @@ class FileDialog(FieldTool):
     def isClicked(self,x,y):
         if(self.visible and getCollision(self.pos[0],self.pos[1],self.size[0],self.size[1],x,y)):
             self.path = tkfd.askopenfilename(title=self.title,filetypes=self.types,initialdir="sessionFiles")
+            if self.path != "":
+                self.path = os.path.relpath(self.path, start="")
             self.dest.setPath(self.path)
         return -1
     
@@ -214,7 +219,7 @@ class UserSelectBTN(BTN):
         try:
             self.image = pg.image.load(self.path)
         except FileNotFoundError:
-            self.image = pg.image.load("Images\\sampleUser.png")
+            self.image = pg.image.load("Files\\sampleUser.png")
         self.image = pg.transform.scale(self.image,(250,250))
         self.imagePos = (self.pos[0]+10,self.pos[1]+10)
         self.role = u[2]
@@ -275,7 +280,7 @@ class UserSelectBTN(BTN):
         
 #class TextField():
 class TXTField(FieldTool):
-    def __init__(self,window,pos,size,font,color=Black,fontColor=(255,255,255),AC="ABCDEFGHIJKLMNOPQRSTUVWXYZ .¿!¡?",canWrite=True,GroupIndex="",visible=True,wrap=False):
+    def __init__(self,window,pos,size,font,color=Black,fontColor=(255,255,255),AC="ABCDEFGHIJKLMNOPQRSTUVWXYZ .¿!¡?",canWrite=True,GroupIndex="",visible=True,wrap=False,maxChars=-1):
         text_surface = font.render(" ", True, fontColor)
         super().__init__(window,pos,size,font,color,fontColor,(pos[0]+7,pos[1]+(size[1]-font.get_height())//2),True,GroupIndex=GroupIndex,visible=visible,wrap=wrap)
         self.selected = False
@@ -283,6 +288,7 @@ class TXTField(FieldTool):
         self.allowedChars = AC
         self.canWrite = canWrite
         self.textLines = []
+        self.maxChars = maxChars
 
     def getResult(self):
         return self.text
@@ -327,7 +333,7 @@ class TXTField(FieldTool):
             charHeight = self.font.size("Char")
             if(self.wrap):
                 self.textLines = super().textWrap(self.text+key)
-            if((key.upper() in self.allowedChars and (self.wrap or textSpace[0]<self.size[0]-20)) and ((charHeight[1]-20)*len(self.textLines)<self.size[1]-10)):
+            if((key.upper() in self.allowedChars and (self.wrap or textSpace[0]<self.size[0]-20)) and ((charHeight[1]-20)*len(self.textLines)<self.size[1]-10) and (self.maxChars == -1 or len(self.text) < self.maxChars)):
                 self.text += key
             else:
                 if(self.wrap):
@@ -425,7 +431,7 @@ class Dice(FieldTool):
         self.speed = speed
         self.Slist = Slist
         self.path = path
-        self.image = pg.image.load(self.path)#"Images\\sampleUser.png"
+        self.image = pg.image.load(self.path)#"Files\\sampleUser.png"
         self.image = pg.transform.scale(self.image,size)
 
     def render(self):
@@ -464,7 +470,7 @@ class UserBanner(FieldTool):
         try:
             self.image = pg.image.load(self.path)
         except FileNotFoundError:
-            self.image = pg.image.load("Images\\sampleUser.png")
+            self.image = pg.image.load("Files\\sampleUser.png")
         self.image = pg.transform.scale(self.image,(self.size[0]-20,self.size[1]-20))
         self.imagePos = (self.pos[0]+10,self.pos[1]+10)
         self.User = User
@@ -545,7 +551,7 @@ class DMUserBanner(FieldTool):
         try:
             self.image = pg.image.load(self.path)
         except FileNotFoundError:
-            self.image = pg.image.load("Images\\sampleUser.png")
+            self.image = pg.image.load("Files\\sampleUser.png")
         self.image = pg.transform.scale(self.image,(self.size[0]-20,self.size[1]-20))
         self.imagePos = (pos[0]+10,pos[1]+10)
         self.User = User
@@ -721,7 +727,7 @@ class GroupOfItems(FieldTool):
         try:
             self.image = pg.image.load(self.path)
         except FileNotFoundError:
-            self.image = pg.image.load("Images\\sampleUser.png")
+            self.image = pg.image.load("Files\\sampleUser.png")
         self.image = pg.transform.scale(self.image,(self.size[0]-20,self.size[1]-20))
         self.imagePos = (self.pos[0]+10,self.pos[1]+10)
         self.showed = showed

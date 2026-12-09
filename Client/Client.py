@@ -85,7 +85,7 @@ def reciveMessages(interface):
                     dest = parts[1].split(",")[1]
                     adv = interface.getUser()
                     pfp = adv.getProfPic()
-                    if(pfp != "Images\\sampleUser.png"):
+                    if(pfp != "Files\\sampleUser.png"):
                         sendFile(pfp,dest+"|DM|sndFile-")
                     send(dest+"|server|"+adv.getSelf())
                 elif parts[1]=="Invalid Username":
@@ -132,6 +132,9 @@ def reciveMessages(interface):
                 if(command[0] == "TXTDialog"):
                     author,text,VL = command[1].split('$')
                     interface.recvTDialog(author,text,VL)
+                if(command[0] == "background"):
+                    attributes = command[1].split(';')
+                    interface.setBackground(attributes[0],attributes[1],attributes[2],attributes[3],attributes[4])
             else:
                 interface.appendMSG(message)
 
@@ -422,6 +425,8 @@ def main():
                         msg = interface.sendTurn()
                     elif action == 70:
                         msg = interface.sendTDialog()
+                    elif action == 81:
+                        msg = interface.sendBakground()
                     elif action == 93:
                         files = interface.sendAllFiles()
                         if(interface.playersIn()):
